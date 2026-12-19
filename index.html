@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파티 제시어 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* ▼▼ Firebase 설정: 콘솔에서 받은 값을 넣으세요 (databaseURL 꼭 포함) ▼▼ */
+const FIREBASE_CONFIG = {
+ "apiKey": "AIzaSyAvj3RUY_ZuhJuSvm0ZM8uYRM_eaJUsG8M",
+ "authDomain": "party-game-b2bde.firebaseapp.com",
+ "databaseURL": "https://party-game-b2bde-default-rtdb.asia-southeast1.firebasedatabase.app",
+ "projectId": "party-game-b2bde",
+ "storageBucket": "party-game-b2bde.firebasestorage.app",
+ "messagingSenderId": "21927626470",
+ "appId": "1:21927626470:web:d939ddb53ec5122efb1d27",
+ "measurementId": "G-H2SCQR3ZZ0"
+};
+/* ▲▲ 여기까지 ▲▲ */
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cf3a22,#2a0e0a);--top:#fff7f2;--card:light-dark(#fff8f1,#43190f);--ink:light-dark(#22110d,#fff1ea);--sub:light-dark(#7a463a,#efb9a8);--acc:#ffd23f;--accink:#22110d}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--top);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0;min-height:48px;border-radius:999px;padding:0 22px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.disp{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:18px 16px 0;max-width:640px;width:100%;margin:0 auto}
+h1{margin:0;font-size:32px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+nav button{flex:none;background:rgba(255,255,255,.16);color:var(--top);font-weight:700;min-height:44px;padding:0 16px}
+nav button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+#tip{margin:4px 0 0;font-size:14px}
+#mp{max-width:640px;width:100%;margin:8px auto 0;padding:0 16px}
+#mp .box{background:rgba(0,0,0,.2);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.mprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#mpstat{font-weight:700;font-size:15px;flex:1 1 100%}
+#mp input{font:inherit;font-size:16px;min-height:44px;border-radius:999px;border:0;padding:0 16px;background:var(--card);color:var(--ink)}
+#nick{width:8.5em}#code{width:7em;letter-spacing:.1em}
+#mp .mprow button{min-height:44px;font-weight:700;font-size:14px;padding:0 16px}
+.y{background:var(--acc);color:var(--accink)}
+.g{background:rgba(255,255,255,.16);color:var(--top)}
+#ppl{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.16);color:var(--top);font-size:14px;font-weight:700}
+button.chip{min-height:44px}
+button.chip[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#mphint{margin:0;font-size:13px}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding:12px 16px 10px;max-width:640px;width:100%;margin:0 auto}
+.card{flex:1;min-height:250px;background:var(--card);color:var(--ink);border-radius:28px;box-shadow:0 10px 0 rgba(0,0,0,.2);padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:pop .22s ease-out}
+.card.num{flex:none;min-height:170px}
+.lab{font-size:14px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;gap:8px;text-align:left}
+.w{font-size:clamp(40px,11vw,72px);margin:auto 0;overflow-wrap:anywhere;word-break:keep-all}
+.w.long{font-size:clamp(28px,7vw,44px)}
+.note{font-size:14px;color:var(--sub);margin:0}
+.back{background:repeating-linear-gradient(45deg,var(--acc) 0 22px,#ff8a3c 22px 44px);justify-content:center}
+.plate{background:var(--card);color:var(--ink);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.plate .disp{font-size:34px;margin:0}
+.scale{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);align-items:center;gap:10px;font-size:14px;font-weight:700}
+.scale span:first-child{text-align:right}.scale span:last-child{text-align:left}
+.scale i{height:10px;border-radius:9px;background:linear-gradient(90deg,#8cc8ff,#cf3a22)}
+.big{font-size:88px;margin:0;color:#cf3a22}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row button{flex:1 1 140px}
+.p{background:var(--acc);color:var(--accink);font-weight:700;font-size:18px;min-height:56px}
+.s{background:transparent;color:var(--top);box-shadow:inset 0 0 0 2px rgba(255,255,255,.65);font-weight:700}
+.card .s{color:var(--ink);box-shadow:inset 0 0 0 2px var(--sub)}
+.ctl label{font-weight:700;font-size:14px;flex:none}
+select{font:inherit;font-size:16px;min-height:48px;border-radius:999px;border:0;padding:0 14px;background:var(--card);color:var(--ink);flex:1 1 160px}
+.timer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.timer .t{font-size:44px;margin:0;min-width:3.4ch;font-variant-numeric:tabular-nums}
+.timer .row button{flex:1 1 100px}
+.tbar{grid-column:1/-1;height:10px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--acc);transition:width .25s linear}
+.timer.end .t{color:var(--acc);animation:blink .5s 4}
+@keyframes blink{50%{opacity:.2}}
+@keyframes pop{from{transform:scale(.96);opacity:.5}to{transform:none;opacity:1}}
+footer{max-width:640px;width:100%;margin:0 auto;padding:4px 16px 20px;font-size:14px}
+footer .row{justify-content:space-between}
+footer .row button{flex:none;min-height:44px;background:rgba(0,0,0,.2);color:var(--top);font-size:14px;padding:0 16px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+#log{margin:0;padding-left:22px;columns:2;column-gap:24px}
+</style>
+</head>
+<body>
+<header>
+<h1 class="disp">파티 제시어 뽑기</h1>
+<nav id="tabs" aria-label="게임 고르기"></nav>
+<p id="tip"></p>
+</header>
+
+<section id="mp" aria-label="같이 하기">
+<div class="box">
+<span id="mpstat">같이 하기</span>
+<div class="mprow" id="row-out"><input id="nick" type="text" maxlength="12" placeholder="내 이름" aria-label="내 이름" autocomplete="off"><input id="code" type="text" inputmode="numeric" maxlength="4" placeholder="방 코드" aria-label="방 코드 4자리" autocomplete="off"><button id="b-join" class="y" type="button" data-a="join">들어가기</button><button id="b-create" class="g" type="button" data-a="create">새 방 만들기 (진행자)</button></div>
+<div class="mprow" id="row-in"><button id="b-copy" class="g" type="button" data-a="copy">초대 링크 복사</button><button id="b-leave" class="g" type="button" data-a="leave">나가기</button></div>
+<div id="ppl"></div>
+<p id="mphint"></p>
+</div>
+</section>
+
+<main id="stage" aria-live="polite"></main>
+
+<footer id="foot">
+<div class="row"><span id="left"></span><button id="reset" type="button">이 게임 오늘 기록 지우기</button></div>
+<details><summary>오늘 나온 제시어</summary><ol id="log"></ol></details>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+{
+const D={"너도나도": ["크리스마스", "겨울", "여름", "눈", "장마", "설날", "추석", "할로윈", "생일", "결혼식", "졸업식", "수능", "연말", "새해", "벚꽃", "단풍", "불꽃놀이", "치킨", "라면", "피자", "떡볶이", "편의점", "카페", "소주", "맥주", "김치", "빵", "초콜릿", "아이스크림", "삼겹살", "마라탕", "디저트", "야식", "아침밥", "과일", "바다", "산", "학교", "병원", "공항", "지하철", "놀이공원", "캠핑장", "헬스장", "찜질방", "도서관", "한강", "제주도", "노래방", "미용실", "시골", "엄마", "아빠", "친구", "연애", "첫사랑", "이별", "군대", "회사", "상사", "선생님", "아기", "할머니", "소개팅", "시험", "과제", "방학", "기숙사", "MT", "동아리", "월급", "출근", "휴대폰", "지갑", "침대", "냉장고", "세탁기", "가방", "신발", "우산", "거울", "시계", "택배", "월요일", "주말", "다이어트", "잠", "알람", "이사", "고양이", "강아지", "곰", "호랑이", "펭귄", "공룡", "꽃", "나무", "달", "별", "우주", "불", "물", "바람", "영화", "드라마", "아이돌", "게임", "유튜브", "넷플릭스", "축구", "야구", "올림픽", "여행", "사진", "음악", "웹툰", "콘서트", "만화", "일본", "미국", "프랑스", "이탈리아", "중국", "영국", "서울", "부산", "뉴욕", "파리", "빨강", "파랑", "노랑", "하양", "검정", "사랑", "행복", "공포", "돈", "꿈", "시간", "비밀", "추억", "스트레스", "행운", "마법", "편의점에서 꼭 사는 것", "라면에 넣는 재료", "비 오는 날 먹고 싶은 음식", "해장 음식", "밤에 시키는 배달 음식", "회식 메뉴", "카페에서 주문하는 메뉴", "아이스크림 맛", "제일 맛있는 과일", "싫어하는 채소", "떡볶이에 추가하는 토핑", "중국집 메뉴", "영화관 간식", "캠핑 가면 먹는 음식", "명절 음식", "주말 아침 메뉴", "냉장고에 항상 있는 것", "가방에 늘 들어 있는 것", "무인도에 가져갈 물건", "생일 선물로 받고 싶은 것", "집들이 선물", "크리스마스 선물로 무난한 것", "휴대폰에서 제일 많이 쓰는 앱", "아침에 일어나서 제일 먼저 하는 일", "자기 전에 마지막으로 하는 일", "스트레스 풀 때 하는 것", "비행기에서 하는 것", "연말에 꼭 하는 일", "새해 결심", "로또 1등 되면 제일 먼저 살 것", "첫 데이트 장소", "서울에서 데이트하기 좋은 동네", "국내 여름휴가지", "가 보고 싶은 나라", "제주도 하면 떠오르는 것", "부산 하면 떠오르는 것", "일본 여행에서 사 오는 것", "놀이공원 대표 놀이기구", "제일 무서운 동물", "제일 귀여운 동물", "바다 하면 떠오르는 동물", "강아지 이름으로 흔한 것", "고양이 이름으로 흔한 것", "겨울 스포츠", "헬스장에서 꼭 하는 운동", "학교 다닐 때 싫었던 과목", "어릴 때 꿈꾼 직업", "갖고 싶은 초능력", "좀비 사태 때 챙길 무기", "술자리 게임 이름", "노래방에서 꼭 부르는 가수", "크리스마스 하면 떠오르는 영화", "유명한 동화", "귀신 종류", "생일파티에 꼭 있어야 하는 것", "친구 집에 가면 먼저 보는 것", "빨간색 음식", "겨울에 꼭 사는 물건", "가장 흔한 MBTI", "피크닉에 가져갈 것", "아플 때 먹고 싶은 음식", "한강에서 하는 것", "택배로 제일 많이 시키는 것", "이사하면 제일 먼저 사는 것"], "탑텐": ["라면에 넣는 재료 — 1 맛 망침 → 10 신의 한 수", "치킨이랑 같이 먹을 것 — 1 최악의 조합 → 10 최고의 조합", "편의점 조합 — 1 절대 안 먹음 → 10 매일 먹고 싶음", "해장 음식 — 1 오히려 더 취함 → 10 바로 부활", "냄새 나는 음식 — 1 거의 무취 → 10 엘리베이터에서 먹으면 민폐", "매운 음식 — 1 아기도 먹음 → 10 혀가 사라짐", "첫 데이트 메뉴 — 1 최악 → 10 완벽", "비싼 음식 — 1 천 원 → 10 월급 증발", "외국인 친구에게 권할 한국 음식 — 1 기겁 → 10 감동", "냉장고 구석에서 나온 음식 — 1 아직 멀쩡 → 10 새 생명체 탄생", "술안주 — 1 손이 안 감 → 10 술보다 먼저 떨어짐", "야식 — 1 죄책감 0 → 10 다음 날 얼굴 퉁퉁", "디저트 — 1 단맛 거의 없음 → 10 당 폭발", "생일 케이크 대신 초를 꽂을 음식 — 1 이상함 → 10 오히려 좋음", "고백 방법 — 1 차일 확률 100% → 10 무조건 성공", "이별 통보 방법 — 1 최악 → 10 제일 매너 있음", "첫 데이트 장소 — 1 최악 → 10 최고", "애인에게 받은 선물 — 1 당황 → 10 감동의 눈물", "소개팅 첫마디 — 1 바로 집에 가고 싶음 → 10 바로 애프터", "썸 상대의 카톡 답장 — 1 관심 0 → 10 이미 사랑", "애인의 사소한 거짓말 — 1 귀여움 → 10 이별 사유", "기념일 이벤트 — 1 부담스러움 → 10 감동", "애인 부모님께 처음 할 말 — 1 분위기 얼어붙음 → 10 바로 합격", "친구 애인이 하면 싫은 행동 — 1 괜찮음 → 10 손절", "결혼식 축사 첫 문장 — 1 하객 정적 → 10 기립박수", "지각 핑계 — 1 아무도 안 믿음 → 10 완벽한 알리바이", "하루 쉬고 싶은 이유 — 1 말도 안 됨 → 10 진짜 쉬어야 함", "상사·교수님에게 들으면 무서운 말 — 1 안심 → 10 심장 멈춤", "단톡방 실수 — 1 귀여운 실수 → 10 인생 끝", "알람 소리 — 1 계속 잘 수 있음 → 10 심장 튀어나옴", "주말 보내는 법 — 1 최고로 게으름 → 10 최고로 부지런함", "엘리베이터에서 마주치면 어색한 사람 — 1 편함 → 10 계단으로 도망", "회식 2차 장소 — 1 집에 가고 싶음 → 10 밤새 놀고 싶음", "이력서 특기란 — 1 바로 탈락 → 10 바로 합격", "방학 계획 — 1 이불 밖은 위험 → 10 갓생", "월급날 지출 — 1 소소함 → 10 통장 텅장", "집안일 — 1 제일 하기 싫음 → 10 오히려 즐거움", "택배 상자를 열었더니 — 1 최악 → 10 최고", "휴대폰을 잃어버린 상황 — 1 별일 아님 → 10 인생 멸망", "월요일 아침에 생긴 일 — 1 최악의 시작 → 10 최고의 시작", "초능력 — 1 쓸모없음 → 10 세계 정복", "무인도에 가져갈 물건 — 1 쓸모없음 → 10 생존 보장", "좀비 사태 때 무기 — 1 바로 감염 → 10 최후의 생존자", "슈퍼히어로 이름 — 1 악당도 비웃음 → 10 멋있음", "다시 태어난다면 될 동물 — 1 최악의 삶 → 10 최고의 삶", "타임머신으로 갈 순간 — 1 절대 안 감 → 10 당장 감", "로또 1등 당첨금 쓰는 법 — 1 아까움 → 10 완벽한 활용", "외계인에게 보여줄 지구 물건 — 1 바로 침공당함 → 10 평화 협정", "투명인간이 되면 할 일 — 1 소심함 → 10 대담함", "귀신의 집에서 튀어나올 것 — 1 귀여움 → 10 기절", "하루 동안 해 볼 직업 — 1 최악 → 10 꿈의 직업", "새 공휴일 이름 — 1 아무도 안 쉼 → 10 전 국민 환호", "반려동물로 키울 동물 — 1 위험함 → 10 최고의 반려", "집에 로봇이 생기면 시킬 일 — 1 쓸데없음 → 10 인생이 바뀜", "마법 주문의 효과 — 1 아무 일 없음 → 10 세상이 뒤집힘", "친구에게 들으면 서운한 말 — 1 아무렇지 않음 → 10 절교", "사과하는 방법 — 1 더 화남 → 10 완벽한 화해", "칭찬 — 1 오히려 기분 나쁨 → 10 하루 종일 행복", "약속 거절 핑계 — 1 바로 들킴 → 10 아무도 눈치 못 챔", "부끄러운 순간 — 1 금방 잊음 → 10 평생 이불킥", "짜증 나는 상황 — 1 참을 만함 → 10 폭발", "행복한 순간 — 1 소소함 → 10 인생 최고", "깜짝 놀라는 상황 — 1 별로 → 10 기절", "무서운 상황 — 1 하나도 안 무서움 → 10 비명", "어색한 침묵을 깨는 말 — 1 더 어색해짐 → 10 분위기 반전", "친구가 털어놓은 비밀 — 1 귀여움 → 10 충격", "단체 사진 포즈 — 1 평범 → 10 레전드", "노래방 선곡 — 1 분위기 다운 → 10 떼창", "장기자랑 — 1 정적 → 10 박수갈채", "생일 축하 메시지 — 1 성의 없음 → 10 감동", "여행지 — 1 다시는 안 감 → 10 또 가고 싶음", "여행 짐 — 1 없어도 됨 → 10 없으면 여행 끝", "숙소에서 발견하면 싫은 것 — 1 괜찮음 → 10 바로 체크아웃", "비행기 옆자리 승객 — 1 최고 → 10 최악", "휴가지에서 생긴 일 — 1 웃긴 추억 → 10 대참사", "캠핑에 두고 온 물건 — 1 상관없음 → 10 캠핑 종료", "비 오는 날 할 일 — 1 우울 → 10 오히려 좋음", "놀이기구 — 1 회전목마급 → 10 영혼 탈출", "여행 기념품 — 1 바로 버림 → 10 평생 간직", "출퇴근 방법 — 1 최악 → 10 최고", "큰 것 — 1 아주 작음 → 10 아주 큼", "무거운 것 — 1 깃털 → 10 코끼리 이상", "시끄러운 소리 — 1 거의 안 들림 → 10 귀가 터짐", "빠른 것 — 1 달팽이 → 10 빛", "뜨거운 것 — 1 미지근함 → 10 태양", "차가운 것 — 1 시원함 → 10 남극", "비싼 물건 — 1 공짜 → 10 나라 예산", "귀여운 것 — 1 무서움 → 10 심장 녹음", "위험한 취미 — 1 안전 → 10 목숨 걸고", "오래 걸리는 일 — 1 1초 → 10 평생", "냄새 좋은 것 — 1 코 막고 싶음 → 10 계속 맡고 싶음", "유명한 것 — 1 아무도 모름 → 10 전 세계가 앎", "중독성 있는 것 — 1 한 번이면 충분 → 10 끊을 수 없음", "어려운 일 — 1 눈 감고도 함 → 10 불가능", "무서운 동물 — 1 귀여움 → 10 공포", "오래된 것 — 1 방금 만듦 → 10 공룡 시대", "우리 모임 이름 — 1 촌스러움 → 10 간지", "술자리에서 한 말 — 1 괜찮음 → 10 다음 날 이민 가고 싶음", "친구 생일 선물 — 1 성의 없음 → 10 감동", "연말 시상식에서 받고 싶은 상 — 1 받기 싫음 → 10 영광", "오늘 끝나고 할 일 — 1 바로 집 → 10 해 뜰 때까지", "단톡방 프로필 사진 — 1 무난 → 10 레전드", "크리스마스 선물 — 1 실망 → 10 감동", "새해 다짐 — 1 하루 만에 포기 → 10 진짜 지킴", "겨울에 하면 좋은 것 — 1 춥기만 함 → 10 겨울 최고"], "텔레스트레이션": ["우산", "안경", "자전거", "눈사람", "피아노", "문어", "기린", "펭귄", "해바라기", "등대", "열쇠", "로켓", "햄버거", "수박", "거북이", "무지개", "화산", "피라미드", "선풍기", "칫솔", "떡볶이", "김밥", "붕어빵", "치킨", "팥빙수", "라면", "삼겹살", "마라탕", "호떡", "탕후루", "컵라면", "회오리감자", "소방관", "마술사", "우주비행사", "치과 의사", "바리스타", "해적", "경비원", "유튜버", "요리사", "판사", "발레리나", "산타클로스", "놀이공원", "목욕탕", "편의점", "공항 검색대", "수족관", "캠핑장", "헬스장", "PC방", "한강 공원", "동물원", "크리스마스트리", "루돌프", "눈썰매", "군고구마", "핫팩", "스키장", "제야의 종", "해돋이", "떡국", "털장갑", "줄넘기", "지각", "셀카", "낮잠", "강아지 산책", "번지점프", "서핑", "요가", "설거지", "이사", "고백", "미끄럼틀", "코골이", "마이크", "지옥철", "택배 언박싱", "샴푸", "웨이팅", "눈싸움", "김장", "줄다리기", "소개팅", "엘리베이터", "비행기", "방귀", "수능", "군대 휴가", "이불킥", "단톡방 읽씹", "칼퇴", "야근", "배달 음식", "따릉이", "찜질방 양머리", "엄마 등짝 스매싱", "회식", "노래방 탬버린", "오리발", "문어발", "닭살", "개미허리", "돼지저금통", "고무장갑", "거미줄", "구름다리", "물고기자리", "콧수염", "쌍둥이", "허수아비", "비눗방울", "종이비행기", "모래성", "꿈", "첫사랑", "월요병", "질투", "데자뷔", "블랙홀", "시간 여행", "중력", "와이파이", "스트레스", "행운", "소문", "짝사랑", "후회", "인터넷"], "저스트원": ["코끼리", "사자", "토끼", "상어", "개미", "판다", "원숭이", "고양이", "거미", "나비", "낙타", "독수리", "캥거루", "돌고래", "공룡", "김치", "빵", "피자", "사과", "짜장면", "초밥", "감자", "아이스크림", "커피", "포도", "바나나", "계란", "케이크", "팝콘", "만두", "컴퓨터", "의자", "시계", "휴대폰", "냉장고", "침대", "거울", "열쇠", "가위", "연필", "카메라", "지갑", "양말", "모자", "비누", "병원", "학교", "공항", "바다", "사막", "도서관", "영화관", "동굴", "화장실", "지하철", "남극", "섬", "의사", "경찰", "선생님", "가수", "군인", "농부", "탐정", "공주", "마녀", "로봇", "태양", "달", "별", "비", "눈", "번개", "구름", "지진", "무지개", "바람", "우주", "얼음", "축구", "야구", "수영", "스키", "볼링", "골프", "낚시", "등산", "체스", "마라톤", "크리스마스", "생일", "결혼식", "설날", "할로윈", "올림픽", "월드컵", "콘서트", "졸업", "소풍", "찜질방", "노래방", "배달", "택배", "이모티콘", "군대", "출근", "카페", "미용실", "월급", "사랑", "시간", "평화", "돈", "비밀", "용기", "거짓말", "웃음", "기억", "자유"]};
+const G=[
+ {id:'nn',k:'너도나도',name:'너도? 나도!',m:'open',lab:'제시어',timer:true,tip:'다 같이 보고, 90초 동안 떠오르는 단어나 답을 8개 적어요. 나 말고 같은 걸 쓴 사람 수만큼 점수.'},
+ {id:'tt',k:'탑텐',name:'탑텐 TV',m:'top',lab:'주제',tip:'주제는 다 같이 보고, 숫자 카드는 PD를 뺀 사람이 한 명씩 몰래 받아요. 인원 제한은 없어요.'},
+ {id:'te',k:'텔레스트레이션',name:'텔레스트레이션',m:'pass',lab:'제시어',tip:'한 명씩 보기를 눌러 확인하고, 다음을 눌러 가린 뒤 폰을 넘겨요.'},
+ {id:'jo',k:'저스트원',name:'저스트 원',m:'secret',lab:'제시어',tip:'맞히는 사람은 고개를 돌리고, 나머지만 제시어를 봐요.'}
+];
+const ROUNDS=13,DUR=90000;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const okIdx=(k,i)=>Number.isInteger(i)&&i>=0&&i<D[k].length;
+
+/* ---- 오늘 나온 제시어 (자정에 초기화) ---- */
+let U=ls.get('pg-used')||{};
+function used(){if(U.date!==today())U={date:today(),g:{}};return U}
+function draw(k){
+ const u=used(),L=D[k],d=new Set(u.g[k]||[]);
+ let left=[];for(let i=0;i<L.length;i++)if(!d.has(i))left.push(i);
+ if(!left.length){d.clear();left=L.map((_,i)=>i)}
+ const i=left[rnd(left.length)];d.add(i);u.g[k]=[...d];ls.set('pg-used',u);return i;
+}
+function deck(){
+ const d=[1,2,3,4,5,6,7,8,9,10];
+ for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
+ return d;
+}
+
+/* ---- 혼자 모드 상태 ---- */
+const S={g:'te',cur:{},te:{n:0,show:false,i:null},tt:{deck:[],given:0,show:false,num:null},jo:{show:false,i:null,r:1,hit:0},tm:{left:DUR,end:0,run:false,done:false}};
+{const s=ls.get('pg-state');if(s&&typeof s==='object')for(const k of Object.keys(S))if(s[k]!=null)S[k]=typeof S[k]==='object'?Object.assign(S[k],s[k]):s[k]}
+if(!G.some(g=>g.id===S.g))S.g='nn';
+const game=id=>G.find(g=>g.id===id)||G[0];
+const word=(g,i)=>D[g.k][i];
+function newTop(){S.cur.tt=draw('탑텐');Object.assign(S.tt,{deck:deck(),given:0,show:false,num:null})}
+function ensure(){
+ const g=game(S.g);
+ if(g.m==='open'&&S.cur[g.id]==null)S.cur[g.id]=draw(g.k);
+ if(g.m==='top'&&S.cur.tt==null)newTop();
+}
+
+/* ---- 같이 하기 상태 (Firebase) ---- */
+const PID=ls.get('pg-pid')||(()=>{const p='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);ls.set('pg-pid',p);return p})();
+const myPeer=PID;
+let db=null,off=0,online=false,code='',hosting=false,hostId=null,R=null,PL={},refs=[],note='';
+let FT={left:DUR,end:0,run:false,done:false};
+let peek=false,peekKey='';
+const excl=new Set();
+const M=Object.assign({tt:{pd:null,deal:{},k:0},te:{deal:{},k:0},jo:{i:null,gs:null,k:0}},ls.get('pg-m')||{});
+let myName=ls.get('pg-name')||'';
+
+const viewers=()=>Object.entries(PL).map(([id,v])=>({peer:id,t:+(v&&v.t)||0,presence:{on:true,name:v&&v.name},sameTab:id===PID})).sort((a,b)=>(a.t-b.t)||(a.peer<b.peer?-1:1));
+function seatMap(){const m={};players().forEach((p,i)=>m[p.peer]=i+1);return m}
+const seatsNow=()=>hosting?seatMap():((R&&R.seats)||{});
+const mySeat=()=>seatsNow()[PID]||0;
+const players=()=>viewers().filter(p=>!excl.has(p.peer));
+const pname=p=>String((p&&p.presence&&p.presence.name)||'').slice(0,12)||'이름 없음';
+const nameOf=peer=>{const p=viewers().find(x=>x.peer===peer);return p?pname(p)+(p.sameTab?' (나)':''):'나간 사람'};
+function view(){if(code&&hosting)return 'host';if(code)return 'follow';return 'local'}
+
+function cover(t1,t2,t3,cls=''){return `<section class="card back ${cls}"><div class="plate"><p class="note">${t1}</p><p class="disp">${t2}</p><p class="note">${t3}</p></div></section>`}
+function topicCard(i){
+ const [title,sc='']=D['탑텐'][i].split(' — '),m=sc.match(/^1 (.+) → 10 (.+)$/)||['','',''];
+ return `<section class="card"><div class="lab"><span>탑텐 TV · 주제</span><span>#${i+1}</span></div><p class="w disp long">${esc(title)}</p><div class="scale"><span>1 · ${esc(m[1])}</span><i></i><span>10 · ${esc(m[2])}</span></div></section>`;
+}
+function wordCard(g,i,lab,note){
+ const w=word(g,i);
+ return `<section class="card"><div class="lab"><span>${lab}</span><span>#${i+1}</span></div><p class="w disp${w.length>8?' long':''}">${esc(w)}</p><p class="note">${note}</p></section>`;
+}
+function timerBox(ctrl){
+ return `<section class="timer" id="timer"><p class="t disp" id="tnum">1:30</p><div class="row">${ctrl?`<button class="s" type="button" id="b-tgo" data-a="tgo">시작</button><button class="s" type="button" id="b-treset" data-a="treset">90초로</button>`:`<span>진행자가 타이머를 맞춰요</span>`}</div><div class="tbar"><i id="tfill"></i></div></section>`;
+}
+/* 나만 보는 비밀 카드: 새로 받을 때마다 다시 가려진다 */
+function secret(label,inner,key,cls=''){
+ if(peekKey!==key){peek=false;peekKey=key}
+ return peek
+  ?`<section class="card ${cls}"><div class="lab"><span>${label}</span><span>나만 보기</span></div>${inner}<button class="p" type="button" id="b-hide" data-a="hide">가리기</button></section>`
+  :`<section class="card back ${cls}"><div class="plate"><p class="note">${label}</p><p class="disp">내 카드</p><button class="p" type="button" id="b-peek" data-a="peek">눌러서 혼자 보기</button></div></section>`;
+}
+const wait=(t,cls='')=>cover('잠깐만요','기다리는 중',t,cls);
+function playerSelect(id,cur,none){
+ const ps=players();
+ return `<select id="${id}" data-s="${id}">${none?`<option value="">${none}</option>`:''}${ps.map((p,i)=>`<option value="${esc(p.peer)}"${p.peer===cur?' selected':''}>${i+1}번 ${esc(pname(p))}${p.sameTab?' (나)':''}</option>`).join('')}</select>`;
+}
+
+/* ---- 혼자 모드 화면 ---- */
+function localView(g){
+ if(g.m==='open'){
+  return wordCard(g,S.cur[g.id],`${g.name} · ${g.lab}`,`다 같이 보는 ${g.lab}예요`)+(g.timer?timerBox(true):'')
+   +`<div class="row"><button class="p" type="button" id="b-next" data-a="next">다음 ${g.lab}</button></div>`;
+ }
+ if(g.m==='top'){
+  const t=S.tt;
+  const num=t.show
+   ?`<section class="card num"><div class="lab"><span>내 숫자</span><span>${t.given}번째 사람</span></div><p class="big disp">${t.num}</p><p class="note">기억했으면 가리고 다음 사람에게 넘겨 주세요</p><button class="p" type="button" id="b-ttnext" data-a="ttnext">가리기 · 다음 사람 →</button></section>`
+   :`<section class="card num back"><div class="plate"><p class="note">${t.given?`${t.given}명이 숫자를 받았어요`:'아직 아무도 안 받았어요'}</p><button class="p" type="button" id="b-ttshow" data-a="ttshow">${t.given+1}번째 사람 · 내 숫자 보기</button><p class="note">${t.given>=10?'10명이 넘어 숫자가 겹칠 수 있어요. 같은 숫자끼리는 어느 순서든 정답':'10명이 넘으면 숫자가 겹칠 수 있어요'}</p></div></section>`;
+  return topicCard(S.cur.tt)+num+`<div class="row"><button class="p" type="button" id="b-ttnew" data-a="ttnew">새 판 · 새 주제</button></div>`;
+ }
+ if(g.m==='pass'){
+  const t=S.te;
+  return t.show
+   ?wordCard(g,t.i,`${t.n+1}번째 사람의 제시어`,'외웠으면 다음을 눌러 가려 주세요')+`<div class="row"><button class="p" type="button" id="b-tenext" data-a="tenext">다음 →</button></div>`
+   :cover(`${t.n+1}번째 사람`,'차례예요','다른 사람이 못 보게 화면을 가져가세요')+`<div class="row"><button class="p" type="button" id="b-teshow" data-a="teshow">보기</button><button class="s" type="button" id="b-tereset" data-a="tereset">1번째 사람부터</button></div>`;
+ }
+ const t=S.jo;
+ if(t.r>ROUNDS)return joResult(t.hit,'joagain');
+ return (t.show
+   ?wordCard(g,t.i,`라운드 ${t.r}/${ROUNDS}`,'힌트를 한 단어씩 적고 가려 주세요')+`<div class="row"><button class="p" type="button" id="b-johide" data-a="johide">가리기</button></div>`
+   :cover(`라운드 ${t.r}/${ROUNDS} · 맞힌 수 ${t.hit}`,'제시어 확인','맞히는 사람은 고개를 돌려 주세요')+`<div class="row"><button class="p" type="button" id="b-joshow" data-a="joshow">제시어 보기</button></div>`)
+  +`<div class="row"><button class="s" type="button" id="b-johit" data-a="johit"${t.i==null?' disabled':''}>맞혔어요</button><button class="s" type="button" id="b-jomiss" data-a="jomiss"${t.i==null?' disabled':''}>못 맞혔어요</button></div>`;
+}
+function joResult(hit,a){
+ return `<section class="card"><div class="lab"><span>저스트 원 · 결과</span><span>${ROUNDS}라운드</span></div><p class="w disp">${hit}개 맞힘</p><p class="note">${ROUNDS}개 중 ${hit}개를 맞혔어요</p></section>`
+  +(a?`<div class="row"><button class="p" type="button" id="b-${a}" data-a="${a}">다시 하기</button></div>`:'');
+}
+
+/* ---- 진행자 화면 ---- */
+function hostView(g){
+ const n=players().length;
+ if(g.id==='nn')return localView(g);
+ if(g.id==='tt'){
+  const t=M.tt;
+  if(!t.pd||!players().some(p=>p.peer===t.pd))t.pd=myPeer;
+  const got=Object.keys(t.deal).length;
+  return topicCard(S.cur.tt)+mineTop(t.pd,t.deal,t.k)
+   +`<div class="row ctl"><label for="pd">PD</label>${playerSelect('pd',t.pd)}</div>
+    <div class="row"><button class="p" type="button" id="b-mtt" data-a="mtt">숫자 나눠주기 (${Math.max(0,n-1)}명)</button><button class="s" type="button" id="b-mttnew" data-a="mttnew">새 판 · 새 주제</button></div>
+    <p class="note" style="color:var(--top)">${got?`${got}명에게 숫자를 보냈어요`:'PD를 고르고 숫자를 나눠주세요'}${n>11?' · 10명이 넘어 숫자가 겹칠 수 있어요':''}</p>`;
+ }
+ if(g.id==='te'){
+  const t=M.te,got=Object.keys(t.deal).length;
+  return mineTe(t.deal,t.k)
+   +`<div class="row"><button class="p" type="button" id="b-mte" data-a="mte">모두에게 새 제시어 나눠주기 (${n}명)</button></div>
+    <p class="note" style="color:var(--top)">${got?`${got}명에게 서로 다른 제시어를 보냈어요`:'누르면 사람마다 다른 제시어가 가요. 스케치북은 자리 번호 순서대로 넘겨요'}</p>`;
+ }
+ const t=M.jo,j=S.jo;
+ if(j.r>ROUNDS)return joResult(j.hit,'mjoagain');
+ return mineJo(t.i,t.gs,t.k,j.r,j.hit)
+  +`<div class="row ctl"><label for="gs">맞히는 사람</label>${playerSelect('gs',t.gs,'고르기')}</div>`
+  +(t.i==null
+   ?`<div class="row"><button class="p" type="button" id="b-mjo" data-a="mjo">이번 라운드 제시어 보내기</button></div>`
+   :`<div class="row"><button class="s" type="button" id="b-mjohit" data-a="mjohit">맞혔어요</button><button class="s" type="button" id="b-mjomiss" data-a="mjomiss">못 맞혔어요</button></div>`);
+}
+
+/* ---- 내 카드 (진행자·참가자 공통) ---- */
+function mineTop(pd,deal,k){
+ if(myPeer&&pd===myPeer)return `<section class="card num"><div class="lab"><span>내 역할</span><span>PD</span></div><p class="w disp long">당신은 PD예요</p><p class="note">대답을 듣고 1부터 순서를 맞혀 주세요</p></section>`;
+ const v=deal&&deal[myPeer];
+ if(!Number.isInteger(v)||v<1||v>10)return wait('진행자가 숫자를 나눠줄 때까지 기다려 주세요','num');
+ return secret('내 숫자',`<p class="big disp">${v}</p>`,'tt'+k,'num');
+}
+function mineTe(deal,k){
+ const i=deal&&deal[myPeer];
+ if(!okIdx('텔레스트레이션',i))return wait('진행자가 제시어를 나눠줄 때까지 기다려 주세요');
+ const w=D['텔레스트레이션'][i];
+ return secret(`${mySeat()?mySeat()+'번 자리 · ':''}내 제시어`,`<p class="w disp${w.length>8?' long':''}">${esc(w)}</p><p class="note">스케치북에 그리고, 다음 번호 사람에게 넘겨요</p>`,'te'+k);
+}
+function mineJo(i,gs,k,r,hit){
+ const head=`라운드 ${r}/${ROUNDS} · 맞힌 수 ${hit}${gs?` · 맞히는 사람 ${esc(nameOf(gs))}`:''}`;
+ if(!okIdx('저스트원',i))return cover(head,'기다리는 중','진행자가 이번 라운드 제시어를 보내면 떠요');
+ if(myPeer&&gs===myPeer)return `<section class="card"><div class="lab"><span>${head}</span></div><p class="w disp long">당신이 맞힐 차례예요</p><p class="note">다른 사람들이 적은 힌트를 기다려 주세요</p></section>`;
+ const w=D['저스트원'][i];
+ return `<p class="note" style="color:var(--top);font-weight:700">${head}</p>`+secret('이번 라운드 제시어',`<p class="w disp">${esc(w)}</p><p class="note">힌트를 한 단어 적고 가려 주세요</p>`,'jo'+k);
+}
+
+/* ---- 참가자 화면 ---- */
+function followView(){
+ const d=R;
+ if(d.g==='nn')return (okIdx('너도나도',d.i)?wordCard(game('nn'),d.i,'너도? 나도! · 제시어','다 같이 보는 제시어예요'):wait('진행자가 제시어를 고르는 중이에요'))+timerBox(false);
+ if(d.g==='tt')return (okIdx('탑텐',d.i)?topicCard(d.i):'')+mineTop(d.pd,d.deal,d.k);
+ if(d.g==='te')return mineTe(d.deal,d.k);
+ if(d.r>ROUNDS)return joResult(d.hit|0,'');
+ return mineJo(d.i,d.gs,d.k,d.r|0,d.hit|0);
+}
+
+function followWrap(){
+ if(!R)return cover('방에 들어왔어요','기다리는 중','진행자가 게임을 시작하면 여기에 떠요');
+ return followView();
+}
+
+/* ---- 진행자 → 모두에게 보내는 상태 ---- */
+function snap(){
+ const s={v:1,g:S.g,seats:seatMap()};
+ if(S.g==='nn'){s.i=S.cur.nn??null;if(S.tm.run){s.tr=true;s.te=Date.now()+off+tleft(S.tm)}else{s.tr=false;s.tl=Math.round(S.tm.left);s.td=!!S.tm.done}}
+ if(S.g==='tt'){s.i=S.cur.tt??null;s.pd=M.tt.pd||null;s.deal=M.tt.deal;s.k=M.tt.k}
+ if(S.g==='te'){s.deal=M.te.deal;s.k=M.te.k}
+ if(S.g==='jo'){s.i=M.jo.i??null;s.gs=M.jo.gs||null;s.k=M.jo.k;s.r=S.jo.r;s.hit=S.jo.hit}
+ return s;
+}
+function bcast(){ls.set('pg-m',M);if(code&&hosting&&db)db.ref('rooms/'+code+'/state').set(snap()).catch(e=>console.error(e))}
+
+/* ---- 화면 그리기 ---- */
+function render(){
+ const v=view(),gid=v==='follow'?(R?R.g:S.g):S.g,g=game(gid);
+ $('tabs').innerHTML=G.map(x=>`<button type="button" id="t-${x.id}" data-g="${x.id}" aria-pressed="${x.id===gid}"${v==='follow'?' disabled':''}>${esc(x.name)}</button>`).join('');
+ $('tip').textContent=v==='follow'?'진행자 화면을 따라가요. 내 카드는 눌러서 혼자 보세요.':v==='host'&&g.id!=='nn'?'진행자 화면이에요. 비밀 카드는 방에 들어온 사람마다 따로 가요.':g.tip;
+ $('stage').innerHTML=v==='local'?localView(g):v==='host'?hostView(g):followWrap();
+ $('foot').hidden=v==='follow';
+ if(v!=='follow'){
+  const u=used(),L=D[g.k],list=u.g[g.k]||[];
+  $('left').textContent=`오늘 남은 ${g.lab} ${L.length-list.length} / ${L.length} · 자정에 다시 채워져요`;
+  $('log').innerHTML=list.map(i=>`<li>${esc(L[i].split(' — ')[0])}</li>`).join('')||'<li>아직 없어요</li>';
+ }
+ mpbar(v);
+ ls.set('pg-state',S);
+ tick();
+}
+function mpbar(v){
+ const ps=viewers();
+ $('row-out').hidden=!!code;$('row-in').hidden=!code;
+ $('b-join').disabled=$('b-create').disabled=!db;
+ $('b-leave').textContent=hosting?'방 닫기':'나가기';
+ $('mpstat').textContent=!db?'같이 하기 · 실시간 연결 설정 전이라 혼자 모드만 돼요'
+  :code?`방 ${code} · ${mySeat()?'내 자리 '+mySeat()+'번 · ':''}${hosting?'내가 진행 중':'진행자 '+nameOf(hostId)} · ${ps.length}명${online?'':' · 연결 끊김, 다시 붙는 중'}`
+  :'같이 하기 · 진행자 화면을 각자 폰으로';
+ const st=seatsNow();
+ $('ppl').innerHTML=code?ps.map(p=>{const n=(st[p.peer]?st[p.peer]+'번 ':'')+esc(pname(p))+(p.sameTab?' (나)':'');return hosting?`<button type="button" class="chip" data-x="${esc(p.peer)}" aria-pressed="${!excl.has(p.peer)}">${n}</button>`:`<span class="chip">${n}</span>`}).join(''):'';
+ $('mphint').textContent=note||(!db?'':code
+  ?(hosting?'자리 번호는 들어온 순서대로 자동으로 붙어요. 이름을 누르면 게임에서 빼거나 다시 넣을 수 있어요(번호가 다시 매겨져요).':'진행자가 누르는 대로 화면이 바뀌어요.')
+  :'진행자는 새 방을 만들고, 나머지는 이름과 방 코드를 넣고 들어와요.');
+}
+
+/* ---- 타이머 ---- */
+let ac=null;
+function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){
+ try{for(let k=0;k<3;k++){const o=ac.createOscillator(),v=ac.createGain(),t0=ac.currentTime+k*.35;o.frequency.value=880;v.gain.setValueAtTime(.25,t0);v.gain.exponentialRampToValueAtTime(.001,t0+.25);o.connect(v).connect(ac.destination);o.start(t0);o.stop(t0+.26)}}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+}
+function tleft(m){return m.run?Math.max(0,m.end-Date.now()):m.left}
+function tick(){
+ const m=S.tm,v=view();
+ if(m.run&&tleft(m)<=0){m.run=false;m.left=0;m.done=true;if(v!=='follow')beep();ls.set('pg-state',S);bcast()}
+ if(FT.run&&tleft(FT)<=0){FT.run=false;FT.left=0;FT.done=true;if(v==='follow')beep()}
+ const n=$('tnum');if(!n)return;
+ const t=v==='follow'?FT:m,l=tleft(t),s=Math.ceil(l/1000);
+ n.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+ $('tfill').style.width=(l/DUR*100)+'%';
+ const b=$('b-tgo');if(b)b.textContent=t.run?'일시정지':t.done?'끝! 다시 시작':l<DUR?'계속':'시작';
+ $('timer').classList.toggle('end',t.done);
+}
+setInterval(tick,250);
+
+/* ---- 방 들어가기·만들기 ---- */
+const TS=()=>firebase.database.ServerValue.TIMESTAMP;
+function listen(ref,fn){ref.on('value',fn,e=>console.error(e));refs.push(()=>ref.off('value',fn))}
+function detach(){refs.forEach(f=>f());refs=[]}
+function joinMe(room){
+ const me=room.child('players/'+PID),jt=ls.get('pg-jt');
+ me.set({name:myName||'이름 없음',t:(jt&&jt.code===code&&jt.t)?jt.t:TS()});
+ me.onDisconnect().remove();
+}
+async function enter(c,create){
+ const room=db.ref('rooms/'+c);
+ if(create)await room.set({host:PID,created:TS()});
+ else{
+  const s=await room.child('host').once('value');
+  if(!s.exists()){note='그런 방이 없어요. 방 코드를 확인해 주세요.';ls.set('pg-code','');render();return}
+ }
+ detach();{const jt=ls.get('pg-jt');if(!jt||jt.code!==c)ls.set('pg-jt',null)}code=c;ls.set('pg-code',c);note='';R=null;PL={};
+ joinMe(room);
+ listen(room.child('host'),s=>{
+  hostId=s.val();
+  if(!hostId){leaveLocal('진행자가 방을 닫았어요.');return}
+  const was=hosting;hosting=hostId===PID;
+  if(hosting&&!was){ensure();bcast()}
+  render();
+ });
+ listen(room.child('players'),s=>{PL=s.val()||{};const mine=PL[PID];if(mine&&typeof mine.t==='number')ls.set('pg-jt',{code:c,t:mine.t});if(code&&!mine&&online)joinMe(room);if(hosting)bcast();render()});
+ listen(room.child('state'),s=>{
+  const d=s.val();
+  R=(d&&d.v===1&&G.some(g=>g.id===d.g))?d:null;
+  if(R&&R.g==='nn'&&!hosting){FT=R.tr?{run:true,end:(+R.te||0)-off,left:0,done:false}:{run:false,left:Math.max(0,Math.min(DUR,+R.tl||0)),end:0,done:!!R.td}}
+  render();
+ });
+ render();
+}
+async function create(){
+ for(let k=0;k<6;k++){
+  const c=String(1000+rnd(9000)),s=await db.ref('rooms/'+c+'/host').once('value');
+  if(!s.exists())return enter(c,true);
+ }
+ note='방을 만들지 못했어요. 다시 눌러 주세요.';render();
+}
+function leaveLocal(msg){detach();code='';ls.set('pg-code','');hosting=false;hostId=null;R=null;PL={};note=msg;render()}
+function leave(){
+ if(!code)return;
+ const room=db.ref('rooms/'+code);detach();
+ if(hosting)room.remove();else room.child('players/'+PID).remove();
+ leaveLocal('');
+}
+
+/* ---- 버튼 동작 ---- */
+function rotate(cur){const ps=players();if(!ps.length)return null;const i=ps.findIndex(p=>p.peer===cur);return ps[(i+1)%ps.length].peer}
+const act={
+ next(){S.cur[S.g]=draw(game(S.g).k);act.treset()},
+ tgo(){const m=S.tm;m.done=false;if(m.run){m.left=tleft(m);m.run=false}else{if(m.left<=0)m.left=DUR;m.end=Date.now()+m.left;m.run=true}},
+ treset(){S.tm={left:DUR,end:0,run:false,done:false}},
+ ttnew:newTop,
+ ttshow(){const t=S.tt;if(!t.deck.length)t.deck=deck();t.num=t.deck.pop();t.given++;t.show=true},
+ ttnext(){S.tt.show=false;S.tt.num=null},
+ teshow(){S.te.i=draw('텔레스트레이션');S.te.show=true},
+ tenext(){S.te.show=false;S.te.i=null;S.te.n++},
+ tereset(){Object.assign(S.te,{n:0,show:false,i:null})},
+ joshow(){if(S.jo.i==null)S.jo.i=draw('저스트원');S.jo.show=true},
+ johide(){S.jo.show=false},
+ johit(){if(S.jo.i==null)return;S.jo.hit++;Object.assign(S.jo,{r:S.jo.r+1,i:null,show:false})},
+ jomiss(){if(S.jo.i==null)return;Object.assign(S.jo,{r:S.jo.r+1,i:null,show:false})},
+ joagain(){Object.assign(S.jo,{r:1,hit:0,i:null,show:false})},
+ peek(){peek=true},
+ hide(){peek=false},
+ mtt(){const t=M.tt;t.deal={};let d=[];for(const p of players())if(p.peer!==t.pd){if(!d.length)d=deck();t.deal[p.peer]=d.pop()}t.k++},
+ mttnew(){newTop();M.tt.deal={};M.tt.k++},
+ mte(){const t=M.te;t.deal={};for(const p of players())t.deal[p.peer]=draw('텔레스트레이션');t.k++},
+ mjo(){const t=M.jo;if(!t.gs)t.gs=rotate(null);t.i=draw('저스트원');t.k++},
+ mjohit(){S.jo.hit++;act.mjoend()},
+ mjomiss(){act.mjoend()},
+ mjoend(){S.jo.r++;M.jo.i=null;M.jo.gs=rotate(M.jo.gs);M.jo.k++},
+ mjoagain(){Object.assign(S.jo,{r:1,hit:0});M.jo.i=null;M.jo.k++}
+};
+const net={
+ join(){const c=$('code').value.replace(/\D/g,'');if(c.length!==4){note='방 코드는 숫자 4자리예요.';render();return}enter(c,false).catch(e=>{console.error(e);note='들어가지 못했어요. 인터넷 연결을 확인해 주세요.';render()})},
+ create(){create().catch(e=>{console.error(e);note='방을 만들지 못했어요. Firebase 설정과 보안 규칙을 확인해 주세요.';render()})},
+ leave,
+ copy(){
+  const url=location.origin+location.pathname+'#'+code;
+  const done=()=>{note='초대 링크를 복사했어요: '+url;render()};
+  try{navigator.clipboard.writeText(url).then(done,()=>{note='이 링크를 보내 주세요: '+url;render()})}catch(e){note='이 링크를 보내 주세요: '+url;render()}
+ }
+};
+
+let armed=0;
+document.addEventListener('click',e=>{
+ audio();
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.g){S.g=b.dataset.g;ensure();render();bcast();return}
+ if(b.dataset.x){const x=b.dataset.x;excl.has(x)?excl.delete(x):excl.add(x);render();bcast();return}
+ const a=b.dataset.a;
+ if(a&&net[a]){net[a]();return}
+ if(a&&act[a]){act[a]();render();if(a!=='peek'&&a!=='hide')bcast();const f=$(b.id);if(f)f.focus();return}
+ if(b.id==='reset'){
+  if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='이 게임 오늘 기록 지우기'},3000);b.textContent='한 번 더 누르면 지워져요';return}
+  clearTimeout(armed);armed=0;b.textContent='이 게임 오늘 기록 지우기';
+  const u=used();u.g[game(S.g).k]=[];ls.set('pg-used',u);render();
+ }
+});
+document.addEventListener('change',e=>{
+ const s=e.target.dataset&&e.target.dataset.s;if(!s)return;
+ if(s==='pd')M.tt.pd=e.target.value||null;
+ if(s==='gs')M.jo.gs=e.target.value||null;
+ render();bcast();
+});
+$('nick').value=myName;
+$('nick').addEventListener('input',e=>{
+ myName=e.target.value.trim().slice(0,12);ls.set('pg-name',myName);
+ if(db&&code)db.ref('rooms/'+code+'/players/'+PID+'/name').set(myName||'이름 없음').catch(()=>{});
+});
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')net.join()});
+{const h=location.hash.replace('#','');if(/^\d{4}$/.test(h))$('code').value=h}
+
+/* ---- 시작 ---- */
+ensure();render();
+try{
+ if(window.firebase&&FIREBASE_CONFIG&&FIREBASE_CONFIG.databaseURL){
+  firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database();
+  db.ref('.info/serverTimeOffset').on('value',s=>{off=s.val()||0});
+  db.ref('.info/connected').on('value',s=>{online=!!s.val();if(online&&code)joinMe(db.ref('rooms/'+code));mpbar(view())});
+  const saved=ls.get('pg-code');
+  if(saved&&/^\d{4}$/.test(saved))enter(saved,false).catch(()=>{});
+  render();
+ }
+}catch(e){console.error(e);db=null;render()}
+}
+</script>
+</body>
+</html>
